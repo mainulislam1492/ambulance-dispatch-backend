@@ -230,7 +230,7 @@ Make sure you have installed:
 ### 1. Clone the Repository
 
 ```bash
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+git clone <https://github.com/mainulislam1492/ambulance-dispatch-backend.git>
 ```
 
 ### 2. Navigate to the Project
