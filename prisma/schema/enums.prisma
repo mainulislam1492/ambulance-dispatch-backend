@@ -1,0 +1,66 @@
+enum Role {
+  PATIENT
+  DISPATCHER
+  DRIVER
+  HOSPITAL
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum Priority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum EmergencyStatus {
+  REQUESTED
+  QUEUED
+  ASSIGNED
+  EN_ROUTE
+  ARRIVED
+  PICKED_UP
+  AT_HOSPITAL
+  COMPLETED
+  CANCELLED
+}
+
+enum AmbulanceType {
+  BLS
+  ALS
+  NEONATAL
+}
+
+enum AmbulanceStatus {
+  AVAILABLE
+  BUSY
+  OFFLINE
+}
+
+enum DispatchStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  TIMEOUT
+  ACTIVE
+  DONE
+  CANCELLED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  CANCELLED
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  SMS
+}
