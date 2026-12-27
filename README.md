@@ -726,12 +726,6 @@ When contributing:
 
 ---
 
-## 📄 License
-
-Specify the project's license here before publishing or distributing the repository.
-
----
-
 **Ambulance Dispatch Backend**
 
 Built with Node.js, Express.js, TypeScript, PostgreSQL, Prisma ORM, and Redis.
