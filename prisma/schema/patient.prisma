@@ -1,0 +1,14 @@
+model PatientProfile {
+  id                    String   @id @default(uuid())
+  userId                String   @unique
+  bloodGroup            String?
+  allergies             String[]
+  chronicConditions     String[]
+  emergencyContactName  String?
+  emergencyContactPhone String?
+  updatedAt             DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("patient_profiles")
+}
