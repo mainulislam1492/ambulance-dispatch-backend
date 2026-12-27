@@ -7,5 +7,5 @@ Video Link : https://drive.google.com/file/d/1fMrCAgum9SiR7mUpeC67J8RXKRF1bDJD/v
 
 Admin Credentials : {
   "email": "mahim14923@gmail.com",
-  "password": "{{adminPassword}}"
+  "password": mahim%1*3672&9709
 }
