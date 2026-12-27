@@ -1,0 +1,23 @@
+model Ambulance {
+  id               String          @id @default(uuid())
+  plateNumber      String          @unique
+  type             AmbulanceType
+  status           AmbulanceStatus @default(OFFLINE)
+  stationId        String
+  lastLat          Float?
+  lastLng          Float?
+  lastLocationAt   DateTime?
+  version          Int             @default(0)
+  documentUrl      String?
+  documentPublicId String?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  station    Station    @relation(fields: [stationId], references: [id])
+  driver     Driver?
+  dispatches Dispatch[]
+
+  @@index([status, stationId])
+  @@index([stationId])
+  @@map("ambulances")
+}

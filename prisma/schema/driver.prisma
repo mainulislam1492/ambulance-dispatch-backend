@@ -1,0 +1,15 @@
+model Driver {
+  id                   String   @id @default(uuid())
+  userId               String   @unique
+  licenseNo            String   @unique
+  licenseImageUrl      String?
+  licenseImagePublicId String?
+  ambulanceId          String?  @unique
+  createdAt            DateTime @default(now())
+
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  ambulance Ambulance? @relation(fields: [ambulanceId], references: [id], onDelete: SetNull)
+  dispatches Dispatch[]
+
+  @@map("drivers")
+}
