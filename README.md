@@ -1,111 +1,738 @@
-# Emergency Ambulance Dispatch System: Backend
+# 🚑 Ambulance Dispatch Backend
 
-TypeScript · Express · Prisma · PostgreSQL · Redis · JWT (cookie + bearer) · bKash tokenised checkout · Cloudinary · Nodemailer
+A backend system for managing ambulance services, handling emergency requests, coordinating ambulance dispatch, and supporting secure communication and payment workflows.
 
-Implements the full requirements document: guest SOS with tracking code, automatic nearest-ambulance dispatch,
-priority waiting queue, driver / hospital / dispatcher / admin workflows, bKash payment, notifications, audit log and reports.
+The project is built with **Node.js, Express.js, TypeScript, PostgreSQL, Prisma ORM, and Redis**, following a modular backend architecture.
 
-## Quick start
+---
+
+## 📌 Table of Contents
+
+1. [Project Overview](#-project-overview)
+2. [Key Features](#-key-features)
+3. [Technology Stack](#-technology-stack)
+4. [System Architecture](#-system-architecture)
+5. [Project Structure](#-project-structure)
+6. [Getting Started](#-getting-started)
+7. [Environment Variables](#-environment-variables)
+8. [Database Setup](#-database-setup)
+9. [Redis Configuration](#-redis-configuration)
+10. [Authentication & Security](#-authentication--security)
+11. [Email & OTP System](#-email--otp-system)
+12. [Cloudinary Integration](#-cloudinary-integration)
+13. [Payment Integration](#-payment-integration)
+14. [Ambulance Dispatch System](#-ambulance-dispatch-system)
+15. [Available Scripts](#-available-scripts)
+16. [Deployment](#-deployment)
+17. [Troubleshooting](#-troubleshooting)
+
+---
+
+## 🚀 Project Overview
+
+Ambulance Dispatch Backend is a server-side application designed to manage emergency ambulance service operations.
+
+The system provides backend infrastructure for handling users, authentication, emergency service requests, ambulance dispatch operations, notifications, and payment processing.
+
+The application uses a modular architecture to separate business logic, database operations, middleware, and API routes.
+
+### Main Objectives
+
+- Provide a structured backend for ambulance service management.
+- Handle authentication and secure user sessions.
+- Support emergency request and ambulance dispatch workflows.
+- Manage time-sensitive dispatch operations.
+- Provide reliable database and caching infrastructure.
+- Integrate third-party services for email, media storage, and payments.
+
+---
+
+## ✨ Key Features
+
+### 1. Authentication & Authorization
+- JWT-based authentication.
+- Access token and refresh token configuration.
+- Secure password hashing using bcrypt.
+- OTP-based verification support.
+- HTTP cookie configuration.
+- Configurable token expiration.
+
+### 2. User Management
+- User-related backend operations.
+- Secure authentication and session management.
+- OTP and email verification infrastructure.
+
+### 3. Ambulance Dispatch Management
+- Emergency dispatch configuration.
+- Dispatch timeout management.
+- Redis-based infrastructure.
+- Background dispatch maintenance jobs.
+
+### 4. Email & OTP
+- SMTP-based email integration.
+- OTP generation and verification infrastructure.
+- HMAC-based OTP security configuration.
+- Configurable email sender.
+
+### 5. Media Management
+- Cloudinary integration.
+- Cloud-based image and media storage.
+
+### 6. Payment Integration
+- bKash payment gateway integration.
+- Payment callback configuration.
+- Payment result redirection.
+- Configurable payment credentials.
+
+### 7. Database Management
+- PostgreSQL relational database.
+- Prisma ORM.
+- Centralized database schema management.
+
+### 8. Production Configuration
+- Environment-based configuration.
+- CORS management.
+- Cookie security settings.
+- Production deployment support.
+
+---
+
+## 🛠 Technology Stack
+
+| Technology | Purpose |
+|---|---|
+| Node.js | JavaScript runtime |
+| Express.js | Backend framework |
+| TypeScript | Type safety |
+| PostgreSQL | Relational database |
+| Prisma ORM | Database access and schema management |
+| Redis | Caching and dispatch-related infrastructure |
+| JWT | Authentication |
+| bcrypt | Password hashing |
+| Nodemailer | Email communication |
+| Cloudinary | Media storage |
+| bKash | Payment gateway |
+| Docker | Local infrastructure support |
+| Vercel | Deployment platform |
+
+---
+
+## 🏗 System Architecture
+
+The project follows a modular backend architecture.
+
+```text
+                Client Applications
+                        |
+                        v
+                 Express Server
+                        |
+                        v
+                 Middleware Layer
+                        |
+          +-------------+-------------+
+          |             |             |
+          v             v             v
+      Auth Module   Dispatch Module  Other Modules
+          |             |             |
+          +-------------+-------------+
+                        |
+                        v
+                 Business Logic
+                        |
+              +---------+---------+
+              |                   |
+              v                   v
+          PostgreSQL             Redis
+              |
+              v
+          Prisma ORM
+
+       External Integrations
+       - SMTP / Email
+       - Cloudinary
+       - bKash Payment Gateway
+```
+
+### Architectural Principles
+
+- Modular separation of responsibilities.
+- Reusable middleware.
+- Centralized configuration.
+- Type-safe development.
+- Separation of application initialization and server startup.
+- Maintainable and scalable code organization.
+
+---
+
+## 📂 Project Structure
+
+The following represents the main project organization.
+
+```text
+ambulance-dispatch-backend/
+│
+├── prisma/
+│   └── schema/
+│
+├── scripts/
+│
+├── src/
+│   ├── app/
+│   │   ├── jobs/
+│   │   ├── middleware/
+│   │   ├── module/
+│   │   └── types/
+│   │
+│   ├── app.ts
+│   └── server.ts
+│
+├── .env
+├── .env.example
+├── .gitignore
+├── docker-compose.yml
+├── package.json
+├── package-lock.json
+├── tsconfig.json
+└── README.md
+```
+
+**Folder responsibilities:**
+
+| Directory/File | Responsibility |
+|---|---|
+| `src/app/module/` | Feature-based business modules |
+| `src/app/middleware/` | Application middleware |
+| `src/app/jobs/` | Background and scheduled jobs |
+| `src/app/types/` | Shared TypeScript types |
+| `src/app.ts` | Express application configuration |
+| `src/server.ts` | Server initialization and startup |
+| `prisma/schema/` | Prisma database schema |
+| `scripts/` | Utility and automation scripts |
+| `docker-compose.yml` | Local infrastructure configuration |
+
+---
+
+## ⚙️ Getting Started
+
+Follow these instructions to run the project locally.
+
+### Prerequisites
+
+Make sure you have installed:
+
+- Node.js (LTS recommended)
+- npm
+- PostgreSQL
+- Redis
+- Git
+
+### 1. Clone the Repository
 
 ```bash
-cp .env.example .env            # fill DATABASE_URL, REDIS_URL, the 3 secrets, seed credentials
-docker compose up -d            # PostgreSQL 16 + Redis 7
+git clone <YOUR_GITHUB_REPOSITORY_URL>
+```
+
+### 2. Navigate to the Project
+
+```bash
+cd ambulance-dispatch-backend
+```
+
+### 3. Install Dependencies
+
+```bash
 npm install
-npm run prisma:generate
-npm run db:setup                # prisma db push + SQL integrity guards (partial unique indexes, CHECKs)
-npm run db:seed                 # admin + emergency types (+ demo fleet if SEED_DEMO_PASSWORD is set)
-npm run dev                     # http://localhost:5000/api/v1   (health: /health, /ready)
 ```
 
-DATABASE_URL for the compose file: `postgresql://ambulance:ambulance_dev_password@localhost:5432/ambulance_db`.
-Generate secrets with `node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"`.
+### 4. Configure Environment Variables
 
-**Using migrations instead of `db push`:** `npm run db:migrate -- --name init`, then `npm run db:indexes`
-(`prisma/sql/partial_indexes.sql` is idempotent; add it to the migration if you prefer). In CI/production: `npm run db:deploy && npm run db:indexes`.
+Create a `.env` file in the root directory.
 
-Production: `npm run build && npm start`. All SMTP / Cloudinary / bKash variables become mandatory (the app refuses to boot otherwise).
-Set `TRUST_PROXY` to the number of proxies in front of the app, and `COOKIE_SAMESITE=none` only for a cross-site HTTPS frontend.
+You can use the example file as a reference:
 
-### Demo accounts (when `SEED_DEMO_PASSWORD` is set)
-`dispatcher@demo.local`, `driver1@demo.local` (ALS), `driver2@demo.local` (BLS), `hospital@demo.local`, plus the admin from `SEED_ADMIN_*`.
+```bash
+cp .env.example .env
+```
 
-## Scripts
-| Script | Purpose |
+On Windows PowerShell:
+
+```powershell
+Copy-Item .env.example .env
+```
+
+Add your local database, Redis, authentication, and third-party service credentials.
+
+### 5. Generate Prisma Client
+
+```bash
+npx prisma generate --schema prisma/schema
+```
+
+### 6. Run Database Migrations
+
+If your project uses Prisma migrations:
+
+```bash
+npx prisma migrate dev --schema prisma/schema
+```
+
+### 7. Start Development Server
+
+```bash
+npm run dev
+```
+
+The development server runs on the configured port.
+
+Default local port:
+
+```text
+http://localhost:5000
+```
+
+---
+
+## 🔐 Environment Variables
+
+The application uses environment variables to manage sensitive credentials and application configuration.
+
+Never commit your actual `.env` file to GitHub.
+
+Create a `.env` file using the following configuration structure.
+
+```env
+# Application
+NODE_ENV=development
+PORT=5000
+
+# Database
+DATABASE_URL="postgresql://username:password@localhost:5432/database_name"
+
+# Redis
+REDIS_URL="redis://localhost:6379"
+
+# JWT Authentication
+JWT_ACCESS_SECRET=
+JWT_REFRESH_SECRET=
+JWT_ACCESS_EXPIRES_IN=
+JWT_REFRESH_EXPIRES_IN=
+
+# OTP Security
+OTP_HMAC_SECRET=
+
+# Password Security
+BCRYPT_SALT_ROUND=12
+
+# CORS
+CORS_ORIGINS=
+
+# Cookie Configuration
+COOKIE_SAMESITE=
+
+# Email / SMTP
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER=
+SMTP_PASS=
+MAIL_FROM=
+
+# Cloudinary
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+
+# bKash Payment
+BKASH_BASE_URL=
+BKASH_APP_KEY=
+BKASH_APP_SECRET=
+BKASH_USERNAME=
+BKASH_PASSWORD=
+BKASH_CALLBACK_URL=
+
+# Payment Redirect
+PAYMENT_RESULT_REDIRECT_URL=
+
+# Dispatch Configuration
+DISPATCH_TIMEOUT_SECONDS=
+```
+
+### Environment Variable Description
+
+| Variable | Description |
 |---|---|
-| `npm run dev` / `build` / `start` | run, compile, run compiled |
-| `npm run typecheck` | strict type-check of src, seed and scripts |
-| `npm test` | unit tests (state machine, priority, haversine, tracking codes, type matching) |
-| `npm run test:concurrency` | many parallel assigns of one ambulance; exactly one may win (needs a running API + demo data) |
+| `NODE_ENV` | Application environment |
+| `PORT` | Server port |
+| `DATABASE_URL` | PostgreSQL connection string |
+| `REDIS_URL` | Redis connection URL |
+| `JWT_ACCESS_SECRET` | Access token signing secret |
+| `JWT_REFRESH_SECRET` | Refresh token signing secret |
+| `JWT_ACCESS_EXPIRES_IN` | Access token expiration |
+| `JWT_REFRESH_EXPIRES_IN` | Refresh token expiration |
+| `OTP_HMAC_SECRET` | OTP HMAC security secret |
+| `BCRYPT_SALT_ROUND` | Password hashing cost factor |
+| `CORS_ORIGINS` | Allowed frontend origins |
+| `COOKIE_SAMESITE` | Cookie SameSite configuration |
+| `SMTP_HOST` | SMTP server hostname |
+| `SMTP_PORT` | SMTP server port |
+| `SMTP_USER` | SMTP authentication username |
+| `SMTP_PASS` | SMTP authentication password |
+| `MAIL_FROM` | Sender email address |
+| `CLOUDINARY_CLOUD_NAME` | Cloudinary cloud name |
+| `CLOUDINARY_API_KEY` | Cloudinary API key |
+| `CLOUDINARY_API_SECRET` | Cloudinary API secret |
+| `BKASH_BASE_URL` | bKash API base URL |
+| `BKASH_APP_KEY` | bKash application key |
+| `BKASH_APP_SECRET` | bKash application secret |
+| `BKASH_USERNAME` | bKash API username |
+| `BKASH_PASSWORD` | bKash API password |
+| `BKASH_CALLBACK_URL` | Payment callback endpoint |
+| `PAYMENT_RESULT_REDIRECT_URL` | Payment result redirect URL |
+| `DISPATCH_TIMEOUT_SECONDS` | Dispatch timeout configuration |
 
-## Architecture
+**Security Note:** Use strong, unique secrets for production. Never expose API credentials or private keys in frontend code.
+
+---
+
+## 🗄 Database Setup
+
+The project uses PostgreSQL as its primary relational database.
+
+Prisma ORM handles database schema management and database client generation.
+
+### Generate Prisma Client
+
+```bash
+npx prisma generate --schema prisma/schema
 ```
-src/app/
-  config/        Zod-validated env (boot fails fast, secrets >= 32 chars)
-  lib/           prisma, redis, cloudinary, mailer, bkash clients
-  middleware/    auth (RBAC + live DB check), validateRequest, rate limiters, upload (magic-byte check), originGuard, error handler
-  utils/         ApiError, catchAsync, sendResponse, JWT, haversine, statusMachine, cache, audit, pagination
-  module/        auth user emergency dispatch ambulance driver hospital station payment notification admin
-                 each: route -> validation (Zod) -> controller -> service (all DB logic)
-  jobs/          dispatch timeout + queue sweep + payment reconciliation (Redis-locked, safe on many instances)
-prisma/schema/   one .prisma file per model group;  prisma/sql/ DB-level guards;  prisma/seed.ts
+
+### Run Development Migrations
+
+```bash
+npx prisma migrate dev --schema prisma/schema
 ```
 
-### Correctness under concurrency
-* **Every status change goes through `transitionStatus()`**: validates the state machine, applies a conditional `UPDATE … WHERE status = :from`, and appends `status_history` in the same transaction.
-* **Assignment** claims the ambulance (`WHERE status='AVAILABLE'`) and the request with conditional updates inside one short transaction. Losers get 409 and auto-dispatch falls through to the next candidate.
-* **Last line of defence in PostgreSQL:** partial unique indexes allow one live dispatch per ambulance and per request, and one `PAID` payment per request; CHECK constraints stop negative bed counts.
-* **Waiting queue** drains with `SELECT … ORDER BY priorityScore DESC, createdAt FOR UPDATE SKIP LOCKED`, so workers never take the same request.
-* Hospital beds are reserved with `UPDATE … SET availableBeds = availableBeds - 1 WHERE availableBeds > 0`.
-* Notifications, cache invalidation and e-mail run **after** commit and never fail the business operation. Network calls (bKash, Cloudinary) never run inside a DB transaction.
+### Apply Production Migrations
 
-### Performance (no N+1, no slow algorithms)
-* Ambulance matching is **one SQL query**: haversine, type filter, "already rejected" exclusion, `ORDER BY distance LIMIT n`. Only the nearest rows reach Node.
-* Lists use Prisma `select` with nested relations (constant number of queries per page, never a query per row), paginated with `skip/take` + one count in the same transaction. Queue ordering matches the `(status, priorityScore DESC, createdAt)` index.
-* Reports aggregate inside PostgreSQL (`GROUP BY`, `FILTER`, `date_trunc`), time-bounded.
-* Notifications are batched with `createMany` (one INSERT for any number of recipients).
-* Cached: emergency types (1 h), open hospitals (45 s, invalidated on every capacity / diversion / selection change), stations, settings, dashboard (30 s), notification templates, bKash token. Concurrent cache misses share one loader call.
-* Refresh-token revocation is O(sessions) via a per-user Redis set, not a keyspace `SCAN`.
+```bash
+npx prisma migrate deploy --schema prisma/schema
+```
 
-### Security
-* bcrypt hashing; password length capped at 72 (bcrypt limit); dummy compare for unknown emails (no user enumeration / timing leak).
-* JWT HS256 pinned on verify; access token in an httpOnly cookie **or** `Authorization: Bearer`; refresh token cookie scoped to `/api/v1/auth`.
-* Refresh **rotation with reuse detection** (a replayed refresh token revokes every session); logout blacklists the access token's `jti`.
-* Every authenticated request re-reads the user: blocked users, deleted users and changed roles are rejected immediately.
-* OTP: 6 digits from a CSPRNG, stored as an HMAC, constant-time compare, single use (atomic `DEL`), attempts counted atomically **before** comparing, resend cooldown, resend does not reset the attempt counter.
-* Redis-backed rate limits on global, login/register, OTP (per IP + email), emergency creation, tracking, payment and uploads.
-* Zod `.strict()` bodies (mass-assignment of `role` etc. is rejected), parsed output replaces raw input, all SQL parameterised (`$queryRaw` tagged templates).
-* Uploads: 2 MB cap, MIME allow-list **and** magic-byte verification, memory storage, old asset deleted after the new one is stored.
-* helmet, strict CORS allow-list + `originGuard` (CSRF defence in depth), `trust proxy` configurable, 1 MB JSON limit, no stack traces in production, `x-powered-by` off.
-* bKash: callback status is never trusted; the app executes/queries the payment server-side and checks amount + invoice number before marking `PAID`; replays are idempotent and Redis-locked.
-* Tracking codes: ~49 bits from `crypto.randomInt`, no look-alike characters; tracking endpoints are rate limited; driver contact disappears once the trip is finished.
-* Append-only `status_history`; `audit_logs` written in the same transaction as the change they describe.
+### Open Prisma Studio
 
-## API overview (`/api/v1`)
-| Area | Endpoints |
+```bash
+npx prisma studio --schema prisma/schema
+```
+
+Prisma Studio provides a graphical interface for inspecting and managing database records.
+
+---
+
+## ⚡ Redis Configuration
+
+Redis is used as part of the backend infrastructure, including dispatch-related operations.
+
+Configure the Redis connection through:
+
+```env
+REDIS_URL=redis://localhost:6379
+```
+
+For production, use a managed Redis service and configure its connection URL in the deployment environment.
+
+Redis connection availability is important for operations that depend on Redis.
+
+---
+
+## 🔒 Authentication & Security
+
+The backend uses JWT-based authentication infrastructure.
+
+### Authentication Components
+
+- Access tokens.
+- Refresh tokens.
+- Password hashing with bcrypt.
+- OTP security using HMAC.
+- Cookie configuration.
+- CORS origin restrictions.
+
+### Security Practices
+
+1. Store sensitive values in environment variables.
+2. Never expose JWT secrets.
+3. Use HTTPS in production.
+4. Hash passwords before storing them.
+5. Validate incoming requests.
+6. Configure trusted frontend origins.
+7. Protect private API operations with authentication and authorization middleware.
+
+---
+
+## 📧 Email & OTP System
+
+The application uses SMTP configuration for email communication.
+
+Nodemailer can be configured using:
+
+```env
+SMTP_HOST=
+SMTP_PORT=
+SMTP_USER=
+SMTP_PASS=
+MAIL_FROM=
+OTP_HMAC_SECRET=
+```
+
+Make sure your SMTP provider allows the application to authenticate and send emails.
+
+---
+
+## ☁️ Cloudinary Integration
+
+Cloudinary provides cloud-based media storage.
+
+Configure:
+
+```env
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
+```
+
+Keep the API secret private and perform authenticated upload operations from the backend.
+
+---
+
+## 💳 Payment Integration
+
+The backend includes bKash payment gateway configuration.
+
+Required environment variables:
+
+```env
+BKASH_BASE_URL=
+BKASH_APP_KEY=
+BKASH_APP_SECRET=
+BKASH_USERNAME=
+BKASH_PASSWORD=
+BKASH_CALLBACK_URL=
+PAYMENT_RESULT_REDIRECT_URL=
+```
+
+### Payment Configuration
+
+- Configure the appropriate bKash API environment.
+- Store credentials securely.
+- Configure the payment callback URL.
+- Configure the payment result redirect URL.
+- Validate payment results on the backend.
+
+**Important:** Never rely only on frontend redirection to confirm a successful payment. Verify payment status through the backend and the payment gateway.
+
+---
+
+## 🚑 Ambulance Dispatch System
+
+The project contains dispatch-related background job infrastructure.
+
+The dispatch configuration includes:
+
+```env
+DISPATCH_TIMEOUT_SECONDS=60
+```
+
+The value above is an example; configure it according to the actual application requirements.
+
+The development server starts dispatch maintenance functionality periodically.
+
+Redis is part of the dispatch infrastructure.
+
+### Background Job Considerations
+
+Background jobs that require continuous execution should run in an appropriate worker environment.
+
+When deploying to serverless platforms such as Vercel, consider the execution lifecycle and limitations of serverless functions.
+
+Do not assume that an in-memory timer or continuously running process will remain active between requests.
+
+---
+
+## 📜 Available Scripts
+
+| Command | Description |
 |---|---|
-| Auth | `POST /auth/register · verify-otp · resend-otp · login · refresh-token · logout`, `GET /auth/me` |
-| Users | `PATCH /users/me`, `POST /users/me/avatar`, `PUT /users/me/medical`, `PATCH /users/me/password` |
-| Emergencies (public) | `GET /emergencies/types`, `POST /emergencies` (+ `Idempotency-Key`), `GET /emergencies/track/:code`, `PATCH /emergencies/track/:code/cancel` |
-| Emergencies (staff) | `GET /emergencies`, `GET /emergencies/:id`, `PATCH /emergencies/:id/priority`, `PATCH /emergencies/:id/cancel` |
-| Patient | `GET /emergencies/my`, `POST /emergencies/:id/feedback`, `GET /payments/:requestId` |
-| Dispatch | `GET /dispatch/:requestId/candidates`, `POST …/assign · auto · reassign`; driver: `GET /dispatch/my/current · my/history`, `POST /dispatch/:id/accept · reject`, `PATCH /dispatch/:id/status · hospital` |
-| Fleet | `/ambulances` CRUD (+ `/documents`, driver `PATCH /ambulances/me/availability · me/location`), `/drivers` CRUD (+ `assign-ambulance`, `license`), `/stations` CRUD |
-| Hospitals | `GET /hospitals/open[?requestId]`, `/hospitals/me` (+ `capacity`, `diversion`, `incoming`, `arrivals`), `PATCH /hospitals/arrivals/:dispatchId/confirm`, admin CRUD |
-| Payments | `POST /payments/bkash/create`, `GET /payments/bkash/callback` |
-| Notifications | `GET /notifications`, `PATCH /notifications/:id/read`, `PATCH /notifications/read-all` |
-| Admin | `/admin/dashboard · users · emergency-types · settings · notification-templates · audit-logs · payments · reports/{response-times,trips,ambulance-utilization,hospital-load,cancellations}` |
+| `npm install` | Install project dependencies |
+| `npm run dev` | Start development server |
+| `npm run build` | Generate Prisma Client and compile TypeScript |
 
-Responses: `{ success, message, data, meta? }`; errors: `{ success:false, message, errors[] }`.
+### Build Command
 
-## Decisions beyond the spec text
-* Dispatch status `CANCELLED` was added (dispatcher release / request cancelled). `EN_ROUTE → REQUESTED` is allowed so a dispatcher can reassign after a driver becomes unavailable.
-* Dispatcher routes also accept `ADMIN`.
-* A hospital bed is reserved when the destination is selected (released on reassign / cancel), so two ambulances cannot overbook the last bed.
-* Ambulance position = last known location, refreshed automatically at each status change (incident site, hospital), otherwise the base station.
-* No requirement on the emergency type => BLS or ALS ambulances only; NEONATAL units serve neonatal needs only.
-* Runtime-tunable settings (admin): dispatch timeout, auto-assign on/off and max radius, base fare and per-km rate. A timed-out driver's ambulance returns to AVAILABLE as specified; if you prefer to set it OFFLINE, change one line in `rejectDispatch`.
-* Fare = `baseFare + ceil(km) × perKmRate` in whole BDT (integers, no float money).
+The production build executes:
 
-## Testing performed
-Against real PostgreSQL 16 + Redis (and a local fake bKash gateway), ~110 scripted checks passed, covering: SOS → auto-dispatch → accept → trip → hospital → completion, idempotency, 2-minute duplicate guard, illegal transitions (409), parallel assignment (20 requests → exactly 1 winner), reject / timeout / re-match, priority-ordered queue drain, cancel / reassign, OTP (brute force, reuse, cooldown), refresh rotation + theft detection, logout revocation, RBAC (401/403), blocked users and role changes taking effect immediately, upload spoofing, rate limits (429), bKash success / replay / double-pay, all report endpoints.
-Not exercised: real Cloudinary, SMTP and the bKash sandbox (no credentials). Run `npm run test:concurrency` and a bKash sandbox payment in your environment.
+```bash
+prisma generate --schema prisma/schema && tsc -p tsconfig.json
+```
+
+This generates the Prisma Client and compiles the TypeScript application.
+
+---
+
+## 🚀 Deployment
+
+The backend is configured for deployment using Vercel CLI.
+
+### 1. Install Vercel CLI
+
+```bash
+npm install -g vercel
+```
+
+### 2. Login
+
+```bash
+vercel login
+```
+
+### 3. Link the Project
+
+```bash
+vercel link
+```
+
+Select the appropriate Vercel account and project.
+
+### 4. Configure Environment Variables
+
+Configure the required production environment variables in:
+
+**Vercel Dashboard → Project → Settings → Environment Variables**
+
+Required services include:
+
+- PostgreSQL
+- Redis
+- JWT secrets
+- SMTP
+- Cloudinary
+- bKash
+
+### 5. Deploy to Production
+
+```bash
+vercel --prod
+```
+
+### 6. Verify Deployment
+
+After successful deployment, Vercel provides a production URL.
+
+Example:
+
+```text
+https://your-project.vercel.app
+```
+
+Test the API using your actual configured endpoints.
+
+### Production Considerations
+
+- Configure production database access.
+- Use a managed Redis service.
+- Apply database migrations safely.
+- Configure CORS for the production frontend.
+- Update payment callback URLs.
+- Verify SMTP connectivity.
+- Ensure background dispatch jobs run reliably outside the request lifecycle when necessary.
+
+---
+
+## 🐛 Troubleshooting
+
+### Prisma Client Not Generated
+
+Run:
+
+```bash
+npx prisma generate --schema prisma/schema
+```
+
+### TypeScript Cannot Find Node Types
+
+Install Node.js type definitions:
+
+```bash
+npm install -D @types/node
+```
+
+If Vercel omits development dependencies during the build, configure its install command to include them:
+
+```bash
+npm install --include=dev
+```
+
+### Database Connection Error
+
+Check:
+
+- PostgreSQL server availability.
+- `DATABASE_URL` correctness.
+- Database credentials.
+- Network access and connection pooling.
+
+### Redis Connection Error
+
+Check:
+
+- Redis server availability.
+- `REDIS_URL`.
+- Redis authentication.
+- Network connectivity.
+
+### Email Sending Error
+
+Verify SMTP hostname, port, username, password, and sender configuration.
+
+### Payment Integration Error
+
+Verify bKash credentials, API environment, callback URL, and payment verification logic.
+
+---
+
+## 🔑 Important Notes
+
+- Keep `.env` out of version control.
+- Maintain `.env.example` with variable names but without actual secrets.
+- Do not expose backend credentials to frontend applications.
+- Use separate configurations for development and production.
+- Run production database migrations before relying on new schema changes.
+- Test authentication, dispatch, and payment workflows after deployment.
+- Ensure background jobs are hosted in an environment that supports their execution requirements.
+
+---
+
+## 👨‍💻 Development
+
+Contributions, suggestions, and improvements are welcome.
+
+When contributing:
+
+1. Create a feature branch.
+2. Follow the existing modular architecture.
+3. Keep TypeScript types consistent.
+4. Test changes locally.
+5. Write meaningful commit messages.
+6. Submit a pull request.
+
+---
+
+## 📄 License
+
+Specify the project's license here before publishing or distributing the repository.
+
+---
+
+**Ambulance Dispatch Backend**
+
+Built with Node.js, Express.js, TypeScript, PostgreSQL, Prisma ORM, and Redis.
+
