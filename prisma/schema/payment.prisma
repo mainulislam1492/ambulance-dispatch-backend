@@ -1,0 +1,21 @@
+model Payment {
+  id                    String        @id @default(uuid())
+  requestId             String
+  amount                Int
+  currency              String        @default("BDT")
+  method                String        @default("BKASH")
+  status                PaymentStatus @default(PENDING)
+  merchantInvoiceNumber String        @unique
+  bkashPaymentId        String?       @unique
+  bkashUrl              String?
+  trxId                 String?
+  failureReason         String?
+  createdAt             DateTime      @default(now())
+  updatedAt             DateTime      @updatedAt
+
+  request EmergencyRequest @relation(fields: [requestId], references: [id])
+
+  @@index([requestId, status])
+  @@index([status, createdAt])
+  @@map("payments")
+}
