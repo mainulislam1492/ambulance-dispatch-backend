@@ -1,0 +1,14 @@
+model Station {
+  id        String   @id @default(uuid())
+  name      String   @unique
+  latitude  Float
+  longitude Float
+  zone      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  ambulances Ambulance[]
+
+  @@index([zone])
+  @@map("stations")
+}
