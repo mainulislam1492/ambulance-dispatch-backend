@@ -1,0 +1,8 @@
+Live URL : https://ambulance-dispatch-backend-iota.vercel.app
+Github URL : https://github.com/mainulislam1492/ambulance-dispatch-backend
+Postman Collection : 
+Video Link : 
+Admin Credentials : {
+  "email": "mahim14923@gmail.com",
+  "password": "{{adminPassword}}"
+}
