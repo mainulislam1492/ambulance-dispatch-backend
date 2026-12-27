@@ -1,0 +1,42 @@
+model Dispatch {
+  id           String         @id @default(uuid())
+  requestId    String
+  ambulanceId  String
+  driverId     String
+  hospitalId   String?
+  status       DispatchStatus @default(PENDING)
+  assignedAt   DateTime       @default(now())
+  respondedAt  DateTime?
+  endedAt      DateTime?
+  distanceKm   Float?
+  rejectReason String?
+
+  request   EmergencyRequest @relation(fields: [requestId], references: [id])
+  ambulance Ambulance        @relation(fields: [ambulanceId], references: [id])
+  driver    Driver           @relation(fields: [driverId], references: [id])
+  hospital  Hospital?        @relation(fields: [hospitalId], references: [id])
+
+  @@index([requestId])
+  @@index([ambulanceId, status])
+  @@index([driverId, status])
+  @@index([hospitalId, status])
+  @@index([assignedAt])
+  @@map("dispatches")
+}
+
+// Append-only: rows are only ever inserted.
+model StatusHistory {
+  id          String           @id @default(uuid())
+  requestId   String
+  fromStatus  EmergencyStatus?
+  toStatus    EmergencyStatus
+  changedById String?
+  reason      String?
+  createdAt   DateTime         @default(now())
+
+  request EmergencyRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  @@index([requestId, createdAt])
+  @@index([toStatus, requestId])
+  @@map("status_history")
+}

@@ -1,0 +1,54 @@
+model EmergencyType {
+  id                    String         @id @default(uuid())
+  name                  String         @unique
+  defaultPriority       Priority
+  requiredAmbulanceType AmbulanceType?
+  requiredSpecialty     String?
+  isActive              Boolean        @default(true)
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+
+  requests EmergencyRequest[]
+
+  @@map("emergency_types")
+}
+
+model EmergencyRequest {
+  id              String          @id @default(uuid())
+  trackingCode    String          @unique
+  callerUserId    String?
+  callerName      String
+  callerPhone     String
+  emergencyTypeId String
+  patientCount    Int             @default(1)
+  notes           String?
+  latitude        Float
+  longitude       Float
+  address         String?
+  priority        Priority
+  priorityScore   Int
+  status          EmergencyStatus @default(REQUESTED)
+  idempotencyKey  String?         @unique
+  cancelReason    String?
+  isFalseAlarm    Boolean         @default(false)
+  distanceKm      Float?
+  feeAmount       Int?
+  rating          Int?
+  feedback        String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+  completedAt     DateTime?
+
+  callerUser    User?           @relation(fields: [callerUserId], references: [id], onDelete: SetNull)
+  emergencyType EmergencyType   @relation(fields: [emergencyTypeId], references: [id])
+  dispatches    Dispatch[]
+  statusHistory StatusHistory[]
+  payments      Payment[]
+
+  @@index([status, priorityScore(sort: Desc), createdAt])
+  @@index([callerPhone, createdAt])
+  @@index([callerUserId, createdAt])
+  @@index([createdAt])
+  @@index([status, completedAt])
+  @@map("emergency_requests")
+}
