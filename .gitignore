@@ -5,3 +5,7 @@ dist
 !.env.example
 .tmp-schema
 *.log
+
+.vercel
+.env*
+!.env.example
